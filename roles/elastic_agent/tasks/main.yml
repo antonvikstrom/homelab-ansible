@@ -1,0 +1,66 @@
+---
+- name: Check if Elastic Agent is already installed
+  ansible.builtin.stat:
+    path: /opt/Elastic/Agent/elastic-agent
+  register: elastic_agent_bin
+
+- name: Create folder for the Elastic CA
+  ansible.builtin.file:
+    path: /etc/elastic-agent-ca
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copy the Elastic CA certificate
+  ansible.builtin.copy:
+    src: elastic-ca.crt
+    dest: "{{ elastic_agent_ca_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Download, install and enroll Elastic Agent
+  when: not elastic_agent_bin.stat.exists
+  block:
+    - name: Create temporary folder
+      ansible.builtin.file:
+        path: "{{ elastic_agent_tmp }}"
+        state: directory
+        mode: "0700"
+
+    - name: Download and verify Elastic Agent {{ elastic_agent_version }}
+      ansible.builtin.get_url:
+        url: "https://artifacts.elastic.co/downloads/beats/elastic-agent/elastic-agent-{{ elastic_agent_version }}-linux-x86_64.tar.gz"
+        dest: "{{ elastic_agent_tmp }}/elastic-agent.tar.gz"
+        checksum: "sha512:https://artifacts.elastic.co/downloads/beats/elastic-agent/elastic-agent-{{ elastic_agent_version }}-linux-x86_64.tar.gz.sha512"
+        mode: "0600"
+
+    - name: Unpack Elastic Agent
+      ansible.builtin.unarchive:
+        src: "{{ elastic_agent_tmp }}/elastic-agent.tar.gz"
+        dest: "{{ elastic_agent_tmp }}"
+        remote_src: true
+
+    - name: Install Elastic Agent and enroll it in Fleet
+      ansible.builtin.command:
+        cmd: >-
+          ./elastic-agent install --non-interactive
+          --url={{ elastic_fleet_url }}
+          --enrollment-token={{ elastic_enrollment_token }}
+          --certificate-authorities={{ elastic_agent_ca_path }}
+        chdir: "{{ elastic_agent_tmp }}/elastic-agent-{{ elastic_agent_version }}-linux-x86_64"
+        creates: /opt/Elastic/Agent/elastic-agent
+      no_log: true
+
+  always:
+    - name: Remove temporary folder
+      ansible.builtin.file:
+        path: "{{ elastic_agent_tmp }}"
+        state: absent
+
+- name: Make sure Elastic Agent is running and starts at boot
+  ansible.builtin.service:
+    name: elastic-agent
+    state: started
+    enabled: true

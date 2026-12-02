@@ -1,0 +1,5 @@
+---
+elastic_agent_version: "9.5.7"
+elastic_fleet_url: "https://10.1.1.40:8220"
+elastic_agent_ca_path: /etc/elastic-agent-ca/ca.crt
+elastic_agent_tmp: /var/tmp/elastic-agent-install

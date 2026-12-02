@@ -1,0 +1,6 @@
+---
+- name: Install Elastic Agent and enroll in Fleet
+  hosts: linux_clients
+  become: true
+  roles:
+    - elastic_agent
