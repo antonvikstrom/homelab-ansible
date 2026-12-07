@@ -1,7 +1,7 @@
 ---
 name: ansible-lint
 
-on:
+"on":
   push:
   pull_request:
 

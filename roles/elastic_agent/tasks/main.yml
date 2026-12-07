@@ -46,7 +46,7 @@
       ansible.builtin.command:
         cmd: >-
           ./elastic-agent install --non-interactive
-          --url={{ elastic_fleet_url }}
+          --url={{ elastic_agent_fleet_url }}
           --enrollment-token={{ elastic_enrollment_token }}
           --certificate-authorities={{ elastic_agent_ca_path }}
         chdir: "{{ elastic_agent_tmp }}/elastic-agent-{{ elastic_agent_version }}-linux-x86_64"
