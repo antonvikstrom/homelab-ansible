@@ -9,7 +9,7 @@ So far there are two parts:
 - **Splunk Universal Forwarder:** playbooks that install, upgrade and configure the forwarder.
 - **Elastic Agent:** a role that installs Elastic Agent and enrolls it in Fleet. Built for my [Elastic detection lab](https://github.com/antonvikstrom/elastic-detection-lab).
  
-This is part of my home lab. See [building-secure-home-lab](https://github.com/antonvikstrom/building-secure-home-lab) for the network and the SIEM.
+This is part of my home lab. See [Building a Secure Enterprise Cyber Lab](https://github.com/antonvikstrom/building-secure-home-lab) for the network and the SIEM.
  
 ## Splunk Universal Forwarder
  
